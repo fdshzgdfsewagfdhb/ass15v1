@@ -1,13 +1,26 @@
-// CHANGE: Update the following import
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonFab, IonFabButton, IonIcon } from '@ionic/react';
-// CHANGE: Add the following import
+// CHANGE: Update import
+import {
+  IonContent,
+  IonHeader,
+  IonPage,
+  IonTitle,
+  IonToolbar,
+  IonFab,
+  IonFabButton,
+  IonIcon,
+  IonGrid,
+  IonRow,
+  IonCol,
+} from '@ionic/react';
 import { camera } from 'ionicons/icons';
 
-// CHANGE: Remove or comment out `ExploreContainer`
-// import ExploreContainer from '../components/ExploreContainer';
+import { usePhotoGallery } from '../hooks/usePhotoGallery';
 import './Tab2.css';
 
 const Tab2: React.FC = () => {
+  // CHANGE: Add `photos` array to destructure from `usePhotoGallery()`
+  const { photos, addNewToGallery } = usePhotoGallery();
+
   return (
     <IonPage>
       <IonHeader>
@@ -22,15 +35,23 @@ const Tab2: React.FC = () => {
           </IonToolbar>
         </IonHeader>
 
-        {/* CHANGE: Add the floating action button */}
+        {/* CHANGE: Add a grid component to display the photos */}
+        <IonGrid>
+          <IonRow>
+            {/* CHANGE: Create a new column and image element for each photo */}
+            {photos.map((photo, index) => (
+              <IonCol size="6" key={index}>
+                <img src={photo.webviewPath} alt={`Photo ${index + 1}`} loading="lazy" />
+              </IonCol>
+            ))}
+          </IonRow>
+        </IonGrid>
+
         <IonFab vertical="bottom" horizontal="center" slot="fixed">
-          <IonFabButton>
+          <IonFabButton onClick={() => addNewToGallery()}>
             <IonIcon icon={camera}></IonIcon>
           </IonFabButton>
         </IonFab>
-
-        {/* CHANGE: Remove or comment out `ExploreContainer` */}
-        {/* <ExploreContainer name="Tab 2 page" /> */}
       </IonContent>
     </IonPage>
   );
