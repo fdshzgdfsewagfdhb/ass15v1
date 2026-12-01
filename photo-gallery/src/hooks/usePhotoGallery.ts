@@ -1,13 +1,35 @@
 import type { Photo } from '@capacitor/camera';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Filesystem, Directory } from '@capacitor/filesystem';
-import { useState } from 'react';
+import { Preferences } from '@capacitor/preferences';
+import { useState, useEffect } from 'react';
 
 export function usePhotoGallery(): {
   addNewToGallery: () => Promise<void>;
   photos: UserPhoto[];
 } {
   const [photos, setPhotos] = useState<UserPhoto[]>([]);
+
+  const PHOTO_STORAGE = 'photos';
+
+  useEffect(() => {
+    const loadSaved = async () => {
+      const { value: photoList } = await Preferences.get({ key: PHOTO_STORAGE });
+      const photosInPreferences = (photoList ? JSON.parse(photoList) : []) as UserPhoto[];
+
+      for (const photo of photosInPreferences) {
+        const file = await Filesystem.readFile({
+          path: photo.filepath,
+          directory: Directory.Data,
+        });
+        photo.webviewPath = `data:image/jpeg;base64,${file.data}`;
+      }
+
+      setPhotos(photosInPreferences);
+    };
+
+    loadSaved();
+  }, []);
 
   const addNewToGallery = async () => {
     // Take a photo
@@ -23,6 +45,8 @@ export function usePhotoGallery(): {
 
     const newPhotos = [savedImageFile, ...photos];
     setPhotos(newPhotos);
+
+    Preferences.set({ key: PHOTO_STORAGE, value: JSON.stringify(newPhotos) });
   };
 
   const savePicture = async (photo: Photo, fileName: string): Promise<UserPhoto> => {
